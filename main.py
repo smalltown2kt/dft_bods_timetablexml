@@ -52,17 +52,24 @@ def generate_geojson(lineName, routeSections):
 
 def dump_geojson(lineName, dateStart, dateEnd, geojson):
     j = json.dumps(geojson, indent=4)
-    with open(lineName + '_' + dateStart + '_' + dateEnd + '.geojson', 'w', encoding='utf-8') as f:
+    filename = lineName + '_' + dateStart + '_' + dateEnd + '.geojson'
+    print ('Writing ' + filename)
+    with open(filename, 'w', encoding='utf-8') as f:
         f.write(j)
 
 def main(xmlPath):
+    print ('Reading ' + xmlPath + '...')
     tree = ET.parse(xmlPath)
     root = tree.getroot()
 
+    print ('Parsing line...')
     line = parse_line_name(root)
+    print ('Parsing route sections...')
     rs = parse_route_sections(root)
+    print ('Parsing operating dates...')
     dates = parse_operating_dates(root)
-
+    
+    print ('Generating geojson...')
     gj = generate_geojson(line, rs)
     dump_geojson(line, dates[0], dates[1], gj)
 
@@ -71,5 +78,5 @@ if __name__ == "__main__":
         print('Add xml file paths as supplementary arguments.')
         print('e.g. `python3 main.py busroute1.xml busroute2.xml ...')
     else:
-        for i in range(2, len(sys.argv)):
+        for i in range(1, len(sys.argv)):
             main(sys.argv[i])

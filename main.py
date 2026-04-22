@@ -55,21 +55,34 @@ def dump_geojson(lineName, dateStart, dateEnd, geojson):
     with open(lineName + '_' + dateStart + '_' + dateEnd + '.geojson', 'w', encoding='utf-8') as f:
         f.write(j)
 
+
 def main(xmlPath):
-    tree = ET.parse(xmlPath)
-    root = tree.getroot()
+    # print('Processing ' + xmlPath)
+    try:
+        tree = ET.parse(xmlPath)
+        root = tree.getroot()
+        line = parse_line_name(root)
+        rs = parse_route_sections(root)
+        dates = parse_operating_dates(root)
+        gj = generate_geojson(line, rs)
+        dump_geojson(line, dates[0], dates[1], gj)
+    except Exception as e:
+        print ('-- Failed ' + xmlPath)        
 
-    line = parse_line_name(root)
-    rs = parse_route_sections(root)
-    dates = parse_operating_dates(root)
-
-    gj = generate_geojson(line, rs)
-    dump_geojson(line, dates[0], dates[1], gj)
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
         print('Add xml file paths as supplementary arguments.')
         print('e.g. `python3 main.py busroute1.xml busroute2.xml ...')
+        print('or')
+        print('use `python3 main.py -listfile fileWithListOfXmls.txt` instead')
     else:
-        for i in range(2, len(sys.argv)):
-            main(sys.argv[i])
+        if sys.argv[1] == "-listfile":
+            xmls = []
+            with open(sys.argv[2], 'r') as f:
+                xmls = f.readlines()
+            for x in xmls:
+                main(x.rstrip('\n'))
+        else:
+            for i in range(2, len(sys.argv)):
+                main(sys.argv[i])
